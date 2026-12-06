@@ -3,7 +3,7 @@
 :root{--bg:#0A1410;--surface:#13201A;--ink:#F7EFDF;--muted:rgba(247,239,223,.8);--gold:#D9A845;--bright:#F6D687;--red:#c8102e;--line:rgba(217,168,69,.32)}
 *{box-sizing:border-box}
 html,body{margin:0;background:radial-gradient(120% 50% at 50% -5%,rgba(200,16,46,.22),transparent 60%),var(--bg);color:var(--ink);font:17px/1.5 'Source Sans 3',system-ui,-apple-system,Segoe UI,sans-serif}
-img{max-width:100%;display:block}
+img{max-width:100%;height:auto;display:block}
 a{color:var(--bright)}
 .lights{position:sticky;top:0;z-index:20;height:22px;pointer-events:none;
  background:
