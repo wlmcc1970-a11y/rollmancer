@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>/* v8.3: once Rollmancer is installed (or opened from the home screen), hide the Install button before the page draws, so it never flashes on a refresh */(function(){try{var s=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;if(s)localStorage.setItem('rollm.installed','1');if(s||localStorage.getItem('rollm.installed')==='1')document.documentElement.classList.add('rm-installed');}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0A1410">
 <title>Rollmancer</title>
@@ -396,6 +397,9 @@ html.xmas .appbar::after{animation:chase 3.2s steps(5) infinite,twinkle 1.3s eas
 .brand{min-width:0}.brand span{overflow:hidden;white-space:nowrap}
 @media (max-width:480px){.brand-d{display:none}.brand span{font-size:14px;letter-spacing:.06em}.appbar{gap:6px;padding-left:10px;padding-right:10px}.barbtn.icon,#themeOpen{width:40px;min-height:40px;height:40px;padding:0;justify-content:center}#themeOpen span{display:none}.barbtn.install{min-height:40px;padding:0 11px;gap:4px}.barbtn.install svg{width:17px;height:17px}}
 @media (max-width:370px){.brand span{font-size:12.5px;letter-spacing:.03em}}
+
+/* v8.3: installed: the Install button stays hidden, even for the moment before the scripts run */
+.rm-installed [data-install]{display:none!important}
 /* install guide sheet (gift page + app) */
 .ins-bg{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.6);opacity:0;transition:opacity .2s}
 .ins-bg.on{opacity:1}
@@ -4760,8 +4764,9 @@ void main() {
   var deferred = null;
   function track(name) { try { window.goatcounter && window.goatcounter.count && window.goatcounter.count({ path: 'rollmancer-' + name, title: name, event: true }); } catch (e) {} }
   function setButtons() { d.querySelectorAll('[data-install]').forEach(function (b) { b.hidden = standalone; }); }
-  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; });
-  window.addEventListener('appinstalled', function () { standalone = true; setButtons(); track('installed'); try { localStorage.setItem('rollm.justInstalled', '1'); } catch (e) {} });
+  // the browser offers to install only when Rollmancer is NOT installed here (e.g. it was removed): forget any old 'installed' note
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; try { localStorage.removeItem('rollm.installed'); } catch (x) {} d.documentElement.classList.remove('rm-installed'); });
+  window.addEventListener('appinstalled', function () { standalone = true; setButtons(); track('installed'); try { localStorage.setItem('rollm.justInstalled', '1'); localStorage.setItem('rollm.installed', '1'); } catch (e) {} d.documentElement.classList.add('rm-installed'); });
 
   function sheet(html) {
     var bg = d.getElementById('installSheet');
