@@ -1,5 +1,5 @@
 // Rollmancer service worker: keeps the app on the phone so it opens offline. Bump VERSION on every release.
-const VERSION = 'rollmancer-v16';
+const VERSION = 'rollmancer-v17';
 const SHELL = ['/app/', '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png', '/fonts/cinzel-latin-400-normal.woff2', '/fonts/cinzel-latin-700-normal.woff2', '/fonts/eb-garamond-latin-400-normal.woff2', '/fonts/eb-garamond-latin-700-normal.woff2'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
