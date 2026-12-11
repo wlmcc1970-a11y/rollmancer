@@ -6,6 +6,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0A1410">
 <title>Rollmancer</title>
+<meta name="description" content="Every die, deck and randomizer your table will ever need: 32 tools with real 3D dice, free from DigiRune Studios.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rollmancer.digirunestudios.com/app/">
+<meta property="og:title" content="A free Christmas gift from DigiRune Studios: Rollmancer">
+<meta property="og:description" content="Every die, deck and randomizer your table will ever need. 32 tools, real 3D dice, free. Tap to open your gift.">
+<meta property="og:image" content="https://rollmancer.digirunestudios.com/img/og/rollmancer-1200x630.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Rollmancer, a free Christmas gift from DigiRune Studios: 3D dice and 32 table tools.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="A free Christmas gift from DigiRune Studios: Rollmancer">
+<meta name="twitter:description" content="Every die, deck and randomizer your table will ever need. 32 tools, real 3D dice, free.">
+<meta name="twitter:image" content="https://rollmancer.digirunestudios.com/img/og/rollmancer-1200x630.jpg">
 <meta name="description" content="Rollmancer by DigiRune Studios: 3D dice and 32 table tools for tabletop RPGs and board games.">
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/icons/icon-192.png">
@@ -4880,6 +4893,12 @@ void main() {
   window.rmInstall = function () {
     track('install-tap');
     if (standalone) return;
+    if (inApp && /Android/i.test(ua) && !/[?&]rmnochrome/.test(location.search)) { // v8.18: hand the page to Chrome, where it can be installed
+      track('inapp-chrome');
+      var q = '?utm_source=inapp&utm_medium=chrome-handoff&utm_campaign=gift2026';
+      setTimeout(function () { location.href = 'intent://' + location.host + location.pathname + q + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(location.origin + location.pathname + '?rmnochrome=1') + ';end'; }, 150);
+      return;
+    }
     if (inApp) return inAppGuide();
     if (deferred) { var p = deferred; deferred = null; p.prompt(); p.userChoice.then(function (r) { track(r && r.outcome === 'accepted' ? 'install-accepted' : 'install-dismissed'); }); return; }
     if (ios && !iosOther) return iosGuide();
