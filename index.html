@@ -45,10 +45,9 @@
 (function(){var s=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;if(s)location.replace('/app/');})();</script>
 <script>window.goatcounter={path:function(p){return location.host+p}}</script>
 <script data-goatcounter="https://digirune.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<script>(function(){var u=navigator.userAgent||"",h=document.documentElement,i=/iPad|iPhone|iPod/.test(u)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);if(/FBAN|FBAV|FB_IAB|Instagram|Messenger|Line\/|MicroMessenger|Snapchat|Twitter|TikTok|LinkedInApp|Pinterest/i.test(u)||(i&&/GSA\//.test(u))){h.classList.add("rm-inapp");if(/Android/i.test(u)&&/[?&]chrometest\b/.test(location.search))h.classList.add("rm-android")}})()</script>
+<script>(function(){var u=navigator.userAgent||"",h=document.documentElement,i=/iPad|iPhone|iPod/.test(u)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);if(/FBAN|FBAV|FB_IAB|Instagram|Messenger|Line\/|MicroMessenger|Snapchat|Twitter|TikTok|LinkedInApp|Pinterest/i.test(u)||(i&&/GSA\//.test(u))){h.classList.add("rm-iab");if(/Android/i.test(u))h.classList.add("rm-iab-android")}})()</script>
 </head>
 <body>
-<div class="inapp-note" role="note">To keep Rollmancer on your home screen, tap <b class="mn">&middot;&middot;&middot;</b> at the top, then <b>Open in browser</b>.</div>
 <div class="lights" aria-hidden="true"></div>
 <header class="top"><div class="brand"><img src="/icons/icon-192.png" alt="" width="34" height="34"><span class="rm-logo"><b>Roll</b>mancer</span></div><span class="by">by DigiRune Studios</span></header>
 
@@ -57,10 +56,8 @@
   <div class="tag">A free Christmas gift from DigiRune Studios</div>
   <h1>Every die, deck and randomizer your table will ever need.</h1>
   <p class="lede">32 tools in one app, with real 3D dice you can throw. Free, no ads, no sign-up, and it works without internet.</p>
-  <div class="ctas std"><button class="btn gold" data-install>Install Rollmancer</button></div>
-  <p class="alt std"><a href="/app/" data-goatcounter-click="rollmancer-try">or try it in your browser first &rsaquo;</a></p>
-  <div class="ctas inapp-only"><a class="btn gold" href="/app/" data-goatcounter-click="rollmancer-inapp-play">Roll the dice now</a></div>
-  <p class="alt inapp-only"><a class="android-only" id="openChrome" href="/app/" data-goatcounter-click="rollmancer-inapp-chrome">Open in Chrome to install &rsaquo;</a><button class="not-android" type="button" data-install>Want it on your home screen? Here&rsquo;s how &rsaquo;</button></p>
+  <div class="ctas"><button class="btn gold" data-install>Install Rollmancer</button></div>
+  <p class="alt"><a href="/app/" data-goatcounter-click="rollmancer-try">or try it in your browser first &rsaquo;</a></p>
   <p class="fine">Installs in seconds on iPhone and Android. Nothing to buy.</p>
   <div class="phone"><img src="img/hero-tray.webp?v=3" alt="Rollmancer's 3D dice tray: a red gift box with snow, Christmas lights and red ornament dice on green velvet" width="800" height="893"></div>
 </section>
@@ -144,6 +141,6 @@
   <p><a href="https://digirunestudios.com/">digirunestudios.com</a></p>
 </footer>
 <script src="install.js?v=4"></script>
-<script>(function(){var h=document.documentElement;if(!h.classList.contains("rm-inapp"))return;var n=0;(function c(){if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:"rollmancer-inapp-arrive",title:"inapp-arrive",event:true});else if(n++<20)setTimeout(c,500)})();if(h.classList.contains("rm-android")){var a=document.getElementById("openChrome");if(a)a.href="intent://"+location.host+"/?utm_source=inapp&utm_medium=chrome-handoff&utm_campaign=gift2026#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent(location.origin+"/app/")+";end";}if(/Android/i.test(navigator.userAgent))document.querySelectorAll(".mn").forEach(function(m){m.textContent="⋮"})})()</script>
+<script>(function(){var h=document.documentElement;if(!h.classList.contains("rm-iab"))return;function c(n){var t=0;(function g(){if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:"rollmancer-"+n,title:n,event:true});else if(t++<20)setTimeout(g,500)})()}c("inapp-arrive");if(!h.classList.contains("rm-iab-android"))return;document.addEventListener("click",function(e){var b=e.target.closest("[data-install]");if(!b)return;e.preventDefault();e.stopImmediatePropagation();c("inapp-chrome");setTimeout(function(){location.href="intent://"+location.host+location.pathname+"?utm_source=inapp&utm_medium=chrome-handoff&utm_campaign=gift2026#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent(location.origin+"/app/")+";end"},150)},true)})()</script>
 </body>
 </html>
