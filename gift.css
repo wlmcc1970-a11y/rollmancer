@@ -99,6 +99,14 @@ footer{text-align:center;color:var(--muted);font-size:14px;padding:40px 18px cal
 .rm-inapp .ctas.inapp-only{display:flex}
 .rm-android .android-only{display:inline-flex}
 .rm-android .not-android{display:none}
+/* v8.16 one big button per screen; the other choice is a small line under it */
+.alt{margin:6px 0 0;text-align:center}
+.alt a,.alt button{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;border:0;background:none;color:var(--bright);font:600 17px 'Source Sans 3',system-ui,sans-serif;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(246,214,135,.5);cursor:pointer}
+.alt button[hidden]{display:none}
+.alt.inapp-only,.alt .android-only{display:none}
+.rm-inapp .alt.inapp-only{display:block}
+.rm-inapp .alt.std{display:none}
+.rm-android .alt .android-only{display:inline-flex}
 /* install guide sheet (gift page + app) */
 .ins-bg{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.6);opacity:0;transition:opacity .2s}
 .ins-bg.on{opacity:1}
