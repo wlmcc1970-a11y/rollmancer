@@ -473,6 +473,9 @@ html:not(.rm-installed) .lg-d{display:none}
 .more-below span{font-size:20px;line-height:1;margin-top:-8px}
 @keyframes mbBob{50%{transform:translate(-50%,5px)}}
 @media (prefers-reduced-motion:reduce){.more-below,.more-below.on{transition:none;animation:none}}
+/* v8.19 welcome card: a quiet install line under Open your gift */
+.gift-install{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:6px;padding:0 10px;border:0;background:none;color:#8e0b1f;font:700 16px 'Source Sans 3',system-ui,sans-serif;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(142,11,31,.45);cursor:pointer}
+.gift-install[hidden]{display:none}
 /* install guide sheet (gift page + app) */
 .ins-bg{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.6);opacity:0;transition:opacity .2s}
 .ins-bg.on{opacity:1}
@@ -4819,6 +4822,7 @@ void main() {
   <div class="gift-rule" aria-hidden="true"></div>
   <p>A full set of 3D dice and 32 table tools, ready for every game night.</p>
   <button class="gift-open" id="giftOpen">Open your gift</button>
+  <button class="gift-install" type="button" data-install>Keep it on your home screen &rsaquo;</button>
   <div class="gift-sm">From the makers of Sheetmancer</div>
 </div></div>
 <div class="gift" id="thanks" hidden><div class="gift-card" role="dialog" aria-modal="true" aria-labelledby="thanksT">
