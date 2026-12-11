@@ -4994,6 +4994,7 @@ void main() {
     function onScroll() { if (scrollY > 40) off(); }
     function check() {
       if (ts.hidden) { off(); return; }
+      homeDone = true; off();
       var n = parseInt(ls.get('moreHint') || '0', 10) || 0; if (n >= 3) return;
       setTimeout(function () {
         var p = (ts.querySelector('.side .panel + .panel') || ts.querySelector('.side')); if (!p || ts.hidden || scrollY > 40) return;
@@ -5002,7 +5003,23 @@ void main() {
       }, 700);
     }
     new MutationObserver(check).observe(ts, { attributes: true, attributeFilter: ['hidden'] });
-    mb.addEventListener('click', function () { var p = (ts.querySelector('.side .panel + .panel') || ts.querySelector('.side')); off(); if (p) p.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); });
+    // the home screen too (v8.15): on someone's first 3 app opens, once the Christmas card is closed and they haven't scrolled yet
+    var homeDone = false;
+    function home() {
+      if (homeDone || !ts.hidden || scrollY > 40) return;
+      if (document.querySelector('.gift:not([hidden])') || document.querySelector('.sheet-bg:not([hidden])')) return; // a card or sheet is open: wait for it
+      homeDone = true;
+      var n = parseInt(ls.get('moreHome') || '0', 10) || 0; if (n >= 3) return;
+      if (document.documentElement.scrollHeight < innerHeight + 200) return;
+      ls.set('moreHome', String(n + 1)); mb.hidden = false; requestAnimationFrame(function () { mb.classList.add('on'); }); addEventListener('scroll', onScroll, { passive: true });
+    }
+    document.querySelectorAll('.gift, .sheet-bg').forEach(function (g) { new MutationObserver(function () { setTimeout(home, 500); }).observe(g, { attributes: true, attributeFilter: ['hidden'] }); });
+    setTimeout(home, 1200);
+    mb.addEventListener('click', function () {
+      off();
+      if (ts.hidden) { scrollBy({ top: Math.round(innerHeight * 0.7), behavior: reduce ? 'auto' : 'smooth' }); return; }
+      var p = (ts.querySelector('.side .panel + .panel') || ts.querySelector('.side')); if (p) p.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    });
   })();
 
   // offline: keep a copy on the phone after the first visit
