@@ -451,6 +451,15 @@ html:not(.rm-installed) .lg-d{display:none}
 .ad-c-row{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}.ad-c .ad-stores{justify-content:flex-start}.ad-c .ad-store img{height:40px}
 .ad-later{min-height:44px;padding:0 8px;border:0;background:none;color:#c9bfdc;font:16px 'EB Garamond',Georgia,serif;text-decoration:underline;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.ad-c{transition:none}}
+/* v8.14 tool screens on phones: a shorter tray and a one-line idle note, so the controls peek in at the bottom; plus the More below arrow */
+@media (max-width:899px){#tray{height:clamp(240px,38vh,460px)}.stage.calc #tray{height:clamp(360px,52vh,540px)}}
+#total.idle ~ #detail{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.more-below{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--metal,linear-gradient(135deg,#f6d687,#b98a2e));color:#2a1606;font:800 15px 'Source Sans 3',system-ui,sans-serif;box-shadow:0 8px 22px rgba(0,0,0,.5);opacity:0;transform:translate(-50%,10px);transition:opacity .25s,transform .25s;cursor:pointer}
+.more-below.on{opacity:1;transform:translate(-50%,0);animation:mbBob 1.6s ease-in-out .4s 3}
+.more-below[hidden]{display:none}
+.more-below span{font-size:20px;line-height:1;margin-top:-8px}
+@keyframes mbBob{50%{transform:translate(-50%,5px)}}
+@media (prefers-reduced-motion:reduce){.more-below,.more-below.on{transition:none;animation:none}}
 /* install guide sheet (gift page + app) */
 .ins-bg{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.6);opacity:0;transition:opacity .2s}
 .ins-bg.on{opacity:1}
@@ -4808,6 +4817,7 @@ void main() {
   <button class="gift-open" id="thanksOk">Start rolling</button>
   <a class="gift-sm gift-link" href="https://sheetmancer.digirunestudios.com/about.html?utm_source=rollmancer&amp;utm_medium=installed&amp;utm_campaign=gift2026" target="_blank" rel="noopener">Keep your whole character on your phone too, with Sheetmancer &rsaquo;</a>
 </div></div>
+<button class="more-below" id="moreBelow" type="button" hidden>More below <span aria-hidden="true">&#8964;</span></button>
 <div class="ad-c" id="adC" hidden role="dialog" aria-labelledby="adCT">
   <img class="ad-face" src="/app/img/ad-wren-face.webp" alt="" width="160" height="160">
   <div class="ad-c-in"><div class="ad-c-t" id="adCT">Natural 20!</div>
@@ -4956,13 +4966,43 @@ void main() {
     if (b && 'IntersectionObserver' in window) { var seen = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { count('adb-seen'); seen.disconnect(); } }, { threshold: 0.5 }); seen.observe(b); }
     var c = $('adC'); if (!c) return;
     function hideC() { c.classList.remove('on'); setTimeout(function () { c.hidden = true; }, 260); }
-    // the first natural 20 only, once per person, after the bells and sparkle have finished
+    // a natural 20 brings the card back up to 3 times, a week or more apart, with a new line each time; never again after a store tap (v8.14)
+    var LINES = [
+      'A hero this lucky deserves a proper home. Keep your whole character on your phone with <span class="ad-sm">Sheet<b>mancer</b></span>.',
+      'Heroes this lucky don&rsquo;t belong on loose paper. Keep your whole character on your phone with <span class="ad-sm">Sheet<b>mancer</b></span>.',
+      'The dice clearly love you. Give your character the same treatment with <span class="ad-sm">Sheet<b>mancer</b></span>.'
+    ];
+    var TITLES = ['Natural 20!', 'Another natural 20!', 'Natural 20, again!'];
+    var WEEK = 7 * 24 * 3600 * 1000;
+    if (ls.get('adC') && !ls.get('adCn')) { ls.set('adCn', '1'); ls.set('adCt', String(Date.now())); } // seen once under v8.13
     window.__rmNat20 = function () {
-      if (ls.get('adC')) return; ls.set('adC', '1'); if (!ls.get('adC')) return;
-      setTimeout(function () { c.hidden = false; requestAnimationFrame(function () { c.classList.add('on'); }); count('adc-shown'); }, 2800);
+      var n = parseInt(ls.get('adCn') || '0', 10) || 0, t = parseInt(ls.get('adCt') || '0', 10) || 0;
+      if (ls.get('adCdone') || n >= LINES.length || (n > 0 && Date.now() - t < WEEK)) return;
+      ls.set('adCn', String(n + 1)); ls.set('adCt', String(Date.now())); if (ls.get('adCn') !== String(n + 1)) return; // no storage: never risk repeating
+      $('adCT').textContent = TITLES[n]; c.querySelector('.ad-c-in p').innerHTML = LINES[n];
+      setTimeout(function () { c.hidden = false; requestAnimationFrame(function () { c.classList.add('on'); }); count('adc-shown-' + (n + 1)); }, 2800);
     };
     c.querySelector('.ad-later').addEventListener('click', function () { count('adc-later'); hideC(); });
-    c.addEventListener('click', function (e) { if (e.target.closest('[data-adev]')) setTimeout(hideC, 400); });
+    c.addEventListener('click', function (e) { if (e.target.closest('[data-adev]')) { ls.set('adCdone', '1'); setTimeout(hideC, 400); } });
+    document.addEventListener('click', function (e) { if (e.target.closest('.ad-b [data-adev]')) ls.set('adCdone', '1'); });
+  })();
+
+  // "More below": on someone's first 3 tool opens, a small arrow when the tool's controls sit below the screen; gone once they scroll (v8.14)
+  (function () {
+    var ts = $('toolScreen'), mb = $('moreBelow'); if (!ts || !mb) return;
+    function off() { mb.classList.remove('on'); removeEventListener('scroll', onScroll); setTimeout(function () { if (!mb.classList.contains('on')) mb.hidden = true; }, 260); }
+    function onScroll() { if (scrollY > 40) off(); }
+    function check() {
+      if (ts.hidden) { off(); return; }
+      var n = parseInt(ls.get('moreHint') || '0', 10) || 0; if (n >= 3) return;
+      setTimeout(function () {
+        var p = (ts.querySelector('.side .panel + .panel') || ts.querySelector('.side')); if (!p || ts.hidden || scrollY > 40) return;
+        if (p.getBoundingClientRect().bottom < innerHeight + 60) return; // the whole tool already shows
+        ls.set('moreHint', String(n + 1)); mb.hidden = false; requestAnimationFrame(function () { mb.classList.add('on'); }); addEventListener('scroll', onScroll, { passive: true });
+      }, 700);
+    }
+    new MutationObserver(check).observe(ts, { attributes: true, attributeFilter: ['hidden'] });
+    mb.addEventListener('click', function () { var p = (ts.querySelector('.side .panel + .panel') || ts.querySelector('.side')); off(); if (p) p.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); });
   })();
 
   // offline: keep a copy on the phone after the first visit
