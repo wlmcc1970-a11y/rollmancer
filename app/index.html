@@ -4984,17 +4984,17 @@ void main() {
     var d = $('door'); d.hidden = false; requestAnimationFrame(function () { d.classList.add('on'); });
     count('shown');
     var q = '?utm_source=inapp&utm_medium=' + (ios ? 'safari' : 'chrome') + '-handoff&utm_campaign=gift2026', url = location.host + '/app/' + q;
-    if (ios) { var here = $('doorHere'); here.hidden = false; here.addEventListener('click', function () { count('here'); location.replace('/app/?rmhere=1'); }); }
+    if (ios) { var here = $('doorHere'); here.hidden = false; here.addEventListener('click', function () { count('here'); setTimeout(function () { location.replace('/app/?rmhere=1'); }, 150); }); }
     $('doorGo').addEventListener('click', function () {
       count(ios ? 'safari' : 'chrome');
       if (!ios) { setTimeout(function () { location.href = 'intent://' + url + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(location.origin + '/app/?rmnochrome=1') + ';end'; }, 150); return; }
-      location.href = 'x-safari-https://' + url;
+      setTimeout(function () { location.href = 'x-safari-https://' + url; }, 150); // v8.24: the same short pause as Android, so the tap is counted before the page leaves
       setTimeout(function () { // still here: Safari did not open, so show the two taps instead
         if (document.hidden) return; count('safari-steps');
         $('doorP').innerHTML = 'Tap <b>&middot;&middot;&middot;</b> at the top of this screen, then <b>Open in external browser</b>. Your gift opens in Safari.';
         $('doorGo').hidden = true; var c = $('doorCopy'); c.hidden = false;
         c.onclick = function () { count('copy'); var l = 'https://' + location.host + '/app/'; try { navigator.clipboard.writeText(l).then(function () { c.textContent = 'Link copied. Paste it into Safari.'; }); } catch (e) { c.textContent = l; } };
-      }, 1400);
+      }, 1550);
     });
   }
   function flash(t) { var n = document.createElement('div'); n.className = 'rm-toast'; n.textContent = t; document.body.appendChild(n); setTimeout(function () { n.classList.add('on'); }, 10); setTimeout(function () { n.remove(); }, 2600); }
